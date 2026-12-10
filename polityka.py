@@ -1,7 +1,7 @@
 # Uzupełnij tylko trzy oznaczone ustawienia. Reszta kodu jest gotowa.
-PROG_SPADKU = 1.0  # TODO 1: np. 0.25 oznacza spadek o 25%
-REZERWA = 0        # TODO 2: wybierz rezerwę gotówki w zł
-NADWYZKA_DNI = 999 # TODO 3: wybierz liczbę dni pokrycia zapasem, np. 5
+PROG_SPADKU = 0.25  # TODO 1: np. 0.25 oznacza spadek o 25%
+REZERWA = 150        # TODO 2: wybierz rezerwę gotówki w zł
+NADWYZKA_DNI = 4 # TODO 3: wybierz liczbę dni pokrycia zapasem, np. 5
 
 def analiza(historia, cena):
     # Sprzedaż mierzy popyt tylko gdy towar pozostał na koniec dnia.
