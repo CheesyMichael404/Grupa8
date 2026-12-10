@@ -1,7 +1,21 @@
 # Wyniki zespołu
-- Próg spadku / rezerwa / liczba dni pokrycia:
-- Wyniki AS-IS, TO-BE i bez zabezpieczeń (mediana, bankructwa, dni wyczerpania zapasu, koszty magazynowania):
-- Kotarbiński: kiedy warto odroczyć decyzję?
-- Mazur: jak gotówka ogranicza zakup?
-- Greniewski: dlaczego sprzedaż nie zawsze mierzy popyt?
-- Ograniczenia analizy i wnioski:
+- **Próg spadku / rezerwa / liczba dni pokrycia:** `PROG_SPADKU = 0.25` (25%), `REZERWA = 150` zł, `NADWYZKA_DNI = 4` dni.
+  - *Uzasadnienie:* Próg 25% pozwala odfiltrować naturalne wahania losowe sprzedaży dziennej (odchylenie standardowe 1.6 szt.), a jednocześnie reaguje na trwałe załamanie popytu w połowie sezonu. Rezerwa 150 zł chroni płynność finansową na pokrycie bieżących kosztów magazynowania (2 zł/szt./dzień), gdy zamówienie dopiero jedzie (3 dni oczekiwania). Próg 4 dni pokrycia zapasem zapobiega pochopnej obniżce ceny z 100 zł na 78 zł w sytuacji, gdy zapas naturalnie zejdzie po cenie regularnej.
+
+- **Wyniki AS-IS, TO-BE i bez zabezpieczeń (mediana, bankructwa, dni wyczerpania zapasu, koszty magazynowania):**
+  - **AS-IS:** mediana wartości końcowej: `26049.0 zł`, bankructwa: `0`, średnia dni bez zapasu: `24.4`, średni koszt magazynowania: `836.2 zł`.
+  - **TO-BE:** mediana wartości końcowej: `23675.5 zł`, bankructwa: `0`, średnia dni bez zapasu: `33.3`, średni koszt magazynowania: `491.4 zł`.
+  - **Ablacja (bez zabezpieczeń):** mediana wartości końcowej: `23555.0 zł`, bankructwa: `0`, średnia dni bez zapasu: `34.3`, średni koszt magazynowania: `469.2 zł`.
+  - *Interpretacja różnic:* Wariant **TO-BE** osiąga wyższą medianę wartości końcowej niż **Ablacja** (`23675.5 zł` vs `23555.0 zł`) oraz utrzymuje 0 bankructw, ponieważ nie obniża pochopnie ceny bez potwierdzonego sygnału spadku i chroni bufor gotówkowy. W porównaniu do **AS-IS**, strategia **TO-BE** znacząco redukuje koszty magazynowania (z `836.2 zł` do `491.4 zł`, czyli o ponad 41%), ponieważ po załamaniu popytu dynamicznie obniża próg zamówień i upłynnia nadwyżkę ceną promocyjną 78 zł. Jednocześnie niższa cena po obniżce (78 zł zamiast 100 zł) oraz mniejszy bufor zapasu przekładają się na niższą marżę jednostkową i większą liczbę dni z wyczerpanym zapasem (33.3 wobec 24.4 w AS-IS), przez co wartość końcowa w AS-IS pozostaje wyższa (kosztem znacznie wyższych kosztów składowania niesprzedanego towaru).
+
+- **Kotarbiński: kiedy warto odroczyć decyzję?**
+  - Zgodnie z prakseologiczną zasadą *cunctatio* (uzasadnionego powstrzymania się od działania), decyzję o zmianie ceny lub zakupie należy odroczyć, gdy rozeznanie sytuacji rynkowej jest niewystarczające. W modelu realizuje to wymóg zebrania co najmniej 6 pełnych obserwacji (`n >= 6`) oraz 7-dniowy okres karencji między zmianami cen. Pochopna obniżka ceny na podstawie pojedynczego słabszego dnia bezpowrotnie obniża marżę, podczas gdy odczekanie pozwala odróżnić losowy szum od trwałego załamania popytu.
+
+- **Mazur: jak gotówka ogranicza zakup?**
+  - W ujęciu cybernetycznym Mariana Mazura należy oddzielić tor informacyjny (prognoza popytu wskazująca potrzebę uzupełnienia magazynu) od toru energetycznego/zasilającego (realne zasoby finansowe). Sama informacja o niskim stanie zapasów nie wystarcza do złożenia zamówienia, ponieważ zakup wymaga natychmiastowego wydatku 550 zł, a dostawa dotrze dopiero po 3 dniach. Filtr płynności (`REZERWA = 150 zł`) wymusza posiadanie minimum 700 zł na koncie przed zakupem, dzięki czemu przedsiębiorstwo nie traci płynności na pokrycie bieżących kosztów magazynowania (2 zł/szt./dzień).
+
+- **Greniewski: dlaczego sprzedaż nie zawsze mierzy popyt?**
+  - Traktując sklep jako układ względnie odosobniony, obserwujemy jedynie jego wyjście (zrealizowaną sprzedaż), nie znając pełnego wejścia (rzeczywistego zapotrzebowania klientów). Gdy w trakcie dnia zapas spada do zera (`zapas == 0`), sprzedaż ulega prawostronnemu ucięciu (cenzurowaniu) – nie wiadomo, ilu klientów chciało kupić towar po jego wyczerpaniu. Traktowanie dni z pustym magazynem jako niskiego popytu prowadziłoby do błędnego zaniżania prognoz i nieuzasadnionych obniżek cen.
+
+- **Ograniczenia analizy i wnioski:**
+  - Model opiera się na uproszczonych założeniach: stałej wielkości partii (10 szt.), stałym czasie dostawy (3 dni), dyskretnych poziomach cen (78, 100, 112 zł) oraz krótkiej próbie (okna po 3 obserwacje przy tej samej cenie), co utrudnia precyzyjne oszacowanie elastyczności cenowej popytu. Ponadto zbyt wczesna lub trwała obniżka ceny do 78 zł mocno ogranicza przychód przy ograniczonym wolumenie dostaw (10 szt./partia). W rzeczywistym sklepie należałoby dodatkowo rejestrować utracony popyt (np. liczbę wejść na kartę produktu przy braku stanu w e-commerce), ruch w sklepie oraz działania konkurencji.
